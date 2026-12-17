@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Bloom for Ameng</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream:#fbf5ef;
+  --pink:#e7a4a5;
+  --rose:#b9797d;
+  --ink:#765457;
+  --green:#849b7b;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  overflow:hidden;
+}
+
+.screen {
+  min-height:100svh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:24px;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 45%,#f6e2dc 0%,transparent 65%),
+    var(--cream);
+}
+
+.screen:after {
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid #dfc5bb;
+  pointer-events:none;
+}
+
+.panel {
+  width:min(100%,600px);
+  text-align:center;
+  position:relative;
+  z-index:2;
+  padding:30px 20px;
+}
+
+.eyebrow {
+  font-size:10px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:#b18b87;
+}
+
+h1,h2 {
+  font-family:'Playfair Display',serif;
+  font-weight:400;
+}
+
+h1 {
+  font-size:clamp(58px,13vw,90px);
+  letter-spacing:5px;
+  color:var(--rose);
+  margin:25px 0 10px;
+}
+
+h2 {
+  font-size:clamp(30px,7vw,42px);
+  line-height:1.3;
+  color:var(--ink);
+}
+
+p {
+  font-size:13px;
+  line-height:2;
+  color:#987b78;
+}
+
+button {
+  margin-top:26px;
+  padding:15px 27px;
+  background:transparent;
+  border:1px solid #c99796;
+  color:#946b6d;
+  letter-spacing:2px;
+  font-size:10px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+button:hover {
+  background:#f1dfd9;
+  transform:translateY(-3px);
+}
+
+.hidden { display:none!important; }
+
+.garden {
+  height:310px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  position:relative;
+  margin:auto;
+}
+
+.flower {
+  width:180px;
+  height:285px;
+  position:relative;
+}
+
+.stem {
+  position:absolute;
+  left:88px;
+  bottom:22px;
+  width:4px;
+  height:0;
+  background:linear-gradient(to top,#819b78,#a4b48b);
+  border-radius:10px;
+  transition:height 2s ease;
+}
+
+.flower.grow .stem { height:180px; }
+
+.leaf {
+  position:absolute;
+  width:0;
+  height:0;
+  background:linear-gradient(130deg,#a8b89b,#728e71);
+  border-radius:100% 0 100% 0;
+  bottom:95px;
+  left:88px;
+  transform:rotate(-25deg);
+  transition:all 1.2s ease 1.3s;
+}
+
+.flower.grow .leaf {
+  width:52px;
+  height:23px;
+  left:42px;
+}
+
+.leaf.two {
+  bottom:63px;
+  transform:scaleX(-1) rotate(-25deg);
+  transition-delay:1.7s;
+}
+
+.flower.grow .leaf.two {
+  width:45px;
+  height:21px;
+  left:91px;
+}
+
+.bloom {
+  position:absolute;
+  top:0;
+  left:52px;
+  width:76px;
+  height:100px;
+  transform:scale(.1);
+  opacity:0;
+  transition:all 1.5s cubic-bezier(.2,.8,.2,1) 2s;
+}
+
+.flower.grow .bloom {
+  opacity:1;
+  transform:scale(1);
+}
+
+.petal {
+  position:absolute;
+  width:32px;
+  height:55px;
+  left:22px;
+  top:15px;
+  border-radius:70% 70% 45% 45%;
+  background:linear-gradient(145deg,#f6c9c5,#dc9299);
+  transform-origin:50% 85%;
+  box-shadow:inset -3px -4px 7px #c47e88;
+}
+
+.petal:nth-child(1) { transform:rotate(0deg) translateY(-13px); }
+.petal:nth-child(2) { transform:rotate(60deg) translateY(-13px); }
+.petal:nth-child(3) { transform:rotate(120deg) translateY(-13px); }
+.petal:nth-child(4) { transform:rotate(180deg) translateY(-13px); }
+.petal:nth-child(5) { transform:rotate(240deg) translateY(-13px); }
+.petal:nth-child(6) { transform:rotate(300deg) translateY(-13px); }
+
+.center {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  left: 38px;
+  top: 61.75px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 35%, #f7d99f, #dcae68);
+  border: 1px solid rgba(177, 126, 75, 0.2);
+  border-radius: 50%;
+  z-index: 10;
+  box-shadow: 0 1px 5px rgba(150, 105, 75, 0.2);
+}
+
+.message {
+  animation:appear 1.8s ease both;
+  max-width:470px;
+  margin:auto;
+}
+
+.message p { margin:12px 0; }
+
+.signature {
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  color:#b47d81;
+  font-size:19px;
+  margin-top:24px;
+}
+
+.divider {
+  height:1px;
+  width:45px;
+  background:#d9b1aa;
+  margin:22px auto;
+}
+
+@keyframes appear {
+  from { opacity:0;transform:translateY(20px); }
+  to { opacity:1;transform:translateY(0); }
+}
+
+.particle {
+  position:fixed;
+  top:-30px;
+  color:#d9959b;
+  pointer-events:none;
+  z-index:4;
+  animation:fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform:translateY(110vh) rotate(500deg);
+    opacity:0;
+  }
+}
+
+@media(max-width:480px) {
+  .garden { height:270px; }
+  .flower { transform:scale(.88); transform-origin:bottom center; }
+  .panel { padding:20px 12px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="screen">
+
+<section class="panel" id="opening">
+  <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
+  <h1>AMENG</h1>
+  <p>Because every beautiful beginning deserves<br>a little celebration.</p>
+  <button onclick="startBloom()">A LITTLE GIFT FOR YOU ✧</button>
+</section>
+
+<section class="panel hidden" id="flowerScreen">
+  <div class="eyebrow">SOMETHING BEAUTIFUL IS BLOOMING</div>
+
+  <div class="garden">
+    <div class="flower" id="flower">
+      <div class="stem"></div>
+      <div class="leaf"></div>
+      <div class="leaf two"></div>
+
+      <div class="bloom">
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="center"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eyebrow">JUST FOR YOU, AMENG ♡</div>
+  <button onclick="showMessage()">CONTINUE ✧</button>
+</section>
+
+<section class="panel hidden" id="messageScreen">
+  <div class="message">
+    <div class="eyebrow">A NEW CHAPTER BEGINS</div>
+
+    <h2>Untuk Ameng,<br>semangat dengan perjalanan baru.</h2>
+
+    <div class="divider"></div>
+
+    <p>
+      Semoga tempat baru ini menjadi ruang untuk
+      belajar banyak hal, bertemu orang-orang baik,
+      dan menemukan kesempatan-kesempatan hebat
+      yang selama ini kamu impikan.
+    </p>
+
+    <p>
+      Akan ada hari-hari yang menyenangkan,
+      mungkin juga ada hari yang terasa melelahkan.
+      Tapi semoga kamu selalu punya alasan untuk
+      tetap semangat, terus bertumbuh, dan percaya
+      pada kemampuan dirimu sendiri.
+    </p>
+
+    <p>
+      Jangan lupa menikmati setiap prosesnya.
+      Rayakan pencapaian sekecil apa pun, jangan
+      terlalu keras pada diri sendiri, dan tetap
+      sisakan waktu untuk hal-hal sederhana
+      yang membuatmu bahagia.
+    </p>
+
+    <p>
+      Semoga pekerjaan barumu membawa banyak
+      cerita baik, rezeki yang luas, lingkungan
+      yang menyenangkan, dan kebahagiaan
+      yang tidak ada habisnya.
+    </p>
+
+    <div class="signature">
+      Teruslah bertumbuh dan bersinar
+      dengan caramu sendiri, Ameng. ♡
+    </div>
+
+    <button onclick="replay()">WATCH IT BLOOM AGAIN</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+function hideAll() {
+  document.querySelectorAll('.panel').forEach(el=>{
+    el.classList.add('hidden');
+  });
+}
+
+function startBloom() {
+  hideAll();
+  document.getElementById('flowerScreen').classList.remove('hidden');
+
+  const flower=document.getElementById('flower');
+  flower.classList.remove('grow');
+
+  setTimeout(()=>{
+    flower.classList.add('grow');
+  },300);
+
+  petals();
+}
+
+function showMessage() {
+  hideAll();
+  document.getElementById('messageScreen').classList.remove('hidden');
+  petals();
+}
+
+function replay() {
+  startBloom();
+}
+
+function petals() {
+  for(let i=0;i<25;i++) {
+    const p=document.createElement('span');
+    p.className='particle';
+    p.textContent=['✿','❀','✧','♡'][i%4];
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(6+Math.random()*7)+'s';
+    p.style.animationDelay=Math.random()*3+'s';
+    p.style.fontSize=(12+Math.random()*14)+'px';
+
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),16000);
+  }
+}
+</script>
+
+</body>
+</html>
